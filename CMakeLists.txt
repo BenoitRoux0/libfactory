@@ -16,7 +16,7 @@ FetchContent_Declare(
 
 FetchContent_Declare(
         reflutils
-        GIT_REPOSITORY https://github.com/BenoitRoux0/libreflutils.git
+        GIT_REPOSITORY https://github.com/Stackixx/libreflutils.git
         GIT_TAG main
 )
 
