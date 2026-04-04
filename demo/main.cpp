@@ -17,10 +17,7 @@ public:
         std::print("log: num: {0}\n", num);
     }
 
-    Logger(): ILogger()
-    {
-
-    };
+    friend Factory;
 };
 
 class ICounter: public IClonable
@@ -28,15 +25,11 @@ class ICounter: public IClonable
 public:
     virtual void   increment() = 0;
     virtual void   logValue() = 0;
-    virtual ICounter*   clone() = 0;
 };
 
 class Counter: public ICounter
 {
 public:
-    [[=injected{}]]
-    ILogger* logger;
-
     void increment() override {
         ++_value;
     }
@@ -53,15 +46,16 @@ public:
         return clone;
     }
 
+    friend Factory;
 private:
+    [[=injected{}]]
+    ILogger* logger;
+
     size_t _value = 0;
 };
 
 class Controller {
 public:
-    [[=injected{}]]
-    ICounter*    counter;
-
     void increment() {
         counter->increment();
     }
@@ -69,6 +63,11 @@ public:
     void logCount() {
         counter->logValue();
     }
+
+    friend Factory;
+private:
+    [[=injected{}]]
+    ICounter*    counter;
 };
 
 int main()

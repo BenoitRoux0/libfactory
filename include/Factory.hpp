@@ -2,9 +2,9 @@
 #define FACTORY_HPP
 
 #include "IClonable.hpp"
-
 #include <meta>
 #include <print>
+#include <reflutils.hpp>
 
 struct injected {};
 
@@ -13,14 +13,14 @@ class Singleton: public IClonable
 public:
     IClonable* clone() override
     {
-        throw new std::exception();
+        return this;
     }
 };
 
 template <size_t S = 64>
-class Factory {
+class BasicFactory {
 public:
-    consteval Factory(): _singletonsCount(0), _scopedsCount(0) { }
+    consteval BasicFactory(): _singletonsCount(0), _scopedsCount(0) { }
 
     template <typename I, typename T>
     bool  addSingleton() {
@@ -70,38 +70,8 @@ public:
     }
 
     template <typename T>
-    consteval size_t countInjected()
-    {
-        size_t  count = 0;
-        constexpr auto static members = std::define_static_array(std::meta::nonstatic_data_members_of(^^T, std::meta::access_context::current()));
-
-        for (auto field : members) {
-            if (has_annotation<injected>(field)) ++count;
-        }
-
-        return count;
-    }
-
-    template <typename Annotation>
-    consteval bool has_annotation(std::meta::info m) {
-        return !std::meta::annotations_of_with_type(m, ^^Annotation).empty();
-    }
-
-    template <typename T>
     consteval auto getInjected() {
-        constexpr auto static members = std::define_static_array(std::meta::nonstatic_data_members_of(^^T, std::meta::access_context::current()));
-        constexpr auto count = countInjected<T>();
-        std::array<std::meta::info, count> injectedMembers { };
-
-        size_t  i = 0;
-
-        template for (auto field : members) {
-            if (has_annotation<injected>(field)) {
-                injectedMembers[i++] = field;
-            }
-        }
-
-        return injectedMembers;
+        return reflutils::membersWith<T, [](std::meta::info m) { return reflutils::hasAnnotation<injected>(m); }>();
     }
 
     template <typename T>
@@ -140,5 +110,7 @@ private:
     size_t  _scopedsCount;
 
 };
+
+typedef BasicFactory<64> Factory;
 
 #endif // FACTORY_HPP
